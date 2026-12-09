@@ -1,0 +1,38 @@
+name: Build Kernel
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        uses: android-actions/setup-android@v3
+        with:
+          ndk: r27c
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make
+
+      - name: Build with ndk-build
+        run: |
+          cd jni
+          ndk-build -j4 \
+            NDK_PROJECT_PATH=null \
+            NDK_OUT=./obj \
+            NDK_LIBS_OUT=./libs \
+            APP_BUILD_SCRIPT=./Android.mk \
+            NDK_APPLICATION_MK=./Application.mk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tell-sh
+          path: jni/libs/arm64-v8a/Tell.sh
